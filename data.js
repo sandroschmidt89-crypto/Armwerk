@@ -22,7 +22,7 @@ const WARMUP = [
 
 const EX = {
   curl: {
-    id: 'curl', name: 'Bizeps-Curl sitzend',
+    main: true, id: 'curl', name: 'Bizeps-Curl sitzend',
     muscles: { main: ['Bizeps'], assist: ['Oberarmmuskel (Brachialis)', 'Unterarm'] },
     startWeight: 2, step: 0.5, rest: 75, video: 'Bizeps Curl sitzend Kurzhantel richtig ausführen',
     quick: ['Rücken angelehnt, Ellbogen am Körper', 'Hanteln in ca. 2 Sekunden zur Schulter beugen', 'In ca. 3 Sekunden kontrolliert absenken'],
@@ -35,7 +35,7 @@ const EX = {
     weightGuide: 'Start mit 2 kg pro Hand (1 kg, falls 2 kg schon anstrengend wirkt). Mit den verstellbaren Hanteln später typischerweise 4–10 kg. Erhöhen nur auf die nächste verfügbare Hantel.'
   },
   tri: {
-    id: 'tri', name: 'Trizeps-Überkopfstrecken sitzend',
+    main: true, id: 'tri', name: 'Trizeps-Überkopfstrecken sitzend',
     muscles: { main: ['Trizeps'], assist: ['Schulterstabilisatoren', 'Rumpf'] },
     startWeight: 2, step: 0.5, rest: 75, video: 'Trizeps Überkopf Strecken sitzend eine Kurzhantel',
     quick: ['Eine Hantel mit beiden Händen halten', 'Ellbogen nah am Kopf, Rücken an der Lehne', 'Hinter dem Kopf beugen, dann strecken'],
@@ -48,7 +48,7 @@ const EX = {
     weightGuide: 'Start mit einer 2-kg-Hantel. Später mit verstellbaren Hanteln typischerweise 4–10 kg in einer Hantel.'
   },
   lat: {
-    id: 'lat', name: 'Seitheben sitzend',
+    main: true, id: 'lat', name: 'Seitheben sitzend',
     muscles: { main: ['Seitliche Schulter (Deltamuskel)'], assist: ['Obere Trapezmuskulatur', 'Rotatorenmanschette'] },
     startWeight: 1, step: 0.5, rest: 60, video: 'Seitheben sitzend Kurzhantel seitliche Schulter',
     quick: ['Aufrecht sitzen, Ellbogen leicht gebeugt', 'Arme seitlich bis Schulterhöhe heben', 'Langsam absenken, nicht schwingen'],
@@ -74,7 +74,7 @@ const EX = {
     weightGuide: 'Start mit 2 kg. Später mit verstellbaren Hanteln typischerweise 6–14 kg pro Hand.'
   },
   ham: {
-    id: 'ham', name: 'Hammer-Curl sitzend',
+    main: true, id: 'ham', name: 'Hammer-Curl sitzend',
     muscles: { main: ['Oberarmmuskel (Brachialis)', 'Bizeps'], assist: ['Unterarm (Brachioradialis)'] },
     startWeight: 2, step: 0.5, rest: 75, video: 'Hammer Curls sitzend Kurzhantel richtig',
     quick: ['Daumen zeigen nach oben', 'Ellbogen am Körper, Rücken angelehnt', 'Langsam beugen und absenken'],
@@ -87,7 +87,7 @@ const EX = {
     weightGuide: 'Start mit 2 kg pro Hand. Später typischerweise 4–10 kg.'
   },
   push: {
-    id: 'push', name: 'Schräg-Liegestütz (Hände erhöht)', bw: true,
+    id: 'push', legacy: true, name: 'Schräg-Liegestütz (alt)', bw: true,
     muscles: { main: ['Brust (großer Brustmuskel)', 'Trizeps'], assist: ['Vordere Schulter', 'Rumpf'] },
     startWeight: 0, step: 0, rest: 75, video: 'Schräge Liegestütze Hände erhöht Tisch Anfänger',
     quick: ['Hände auf Tischkante oder Wand', 'Körper bildet eine gerade Linie', 'Brust kontrolliert zur Kante, dann hochdrücken'],
@@ -100,7 +100,7 @@ const EX = {
     weightGuide: 'Kein Zusatzgewicht. Die Schwierigkeit steuerst du über die Höhe der Auflagefläche: Wand (leichtester Einstieg) → Tischkante → niedrigere Fläche wie Sofalehne.'
   },
   press: {
-    id: 'press', name: 'Schulterdrücken sitzend',
+    main: true, id: 'press', name: 'Schulterdrücken sitzend',
     muscles: { main: ['Schulter (vorderer und seitlicher Deltamuskel)', 'Trizeps'], assist: ['Obere Brust', 'Rumpf'] },
     startWeight: 2, step: 0.5, rest: 75, video: 'Schulterdrücken sitzend Kurzhantel Technik Anfänger',
     quick: ['Rücken angelehnt, Rippen unten', 'Hanteln auf Schulterhöhe', 'Ohne Hohlkreuz nach oben drücken'],
@@ -125,6 +125,45 @@ const EX = {
     safety: ['Neige dich nur so weit vor, wie dein unterer Rücken entspannt bleibt (lieber aufrechter).', 'Nur sehr leichte Gewichte nutzen.', 'Zieht der untere Rücken, Übung auslassen.'],
     weightGuide: 'Start mit 1 kg pro Hand. Später typischerweise 2–6 kg.'
   },
+  pushup: {
+    id: 'pushup', bwLabel: 'Körpergewicht', name: 'Liegestütz mit Griffen', bw: true, reps: [6, 10],
+    muscles: { main: ['Brust (großer Brustmuskel)', 'Trizeps'], assist: ['Vordere Schulter', 'Rumpf'] },
+    startWeight: 0, step: 0, rest: 75, video: 'Liegestütze mit Griffen richtig ausführen Anfänger',
+    quick: ['Griffe schulterbreit auf den Boden, Füße am Boden (nicht auf den Knien)', 'Körper bildet eine gerade Linie', 'Ellbogen 45° nach hinten, Brust kontrolliert Richtung Boden'],
+    setup: 'Lege eine weiche Matte unter und stelle die zwei Griffe etwa schulterbreit auf den Boden, rutschfest und stabil. Stütze dich mit gestreckten Armen auf die Griffe (Handgelenke gerade) und auf die Fußspitzen, die Füße etwa hüftbreit. Kopf, Rücken, Gesäß und Fersen bilden eine gerade Linie. Bauch und Gesäß sind leicht angespannt, der Blick geht zum Boden.',
+    steps: ['Körperspannung aufbauen: Bauch und Gesäß anspannen, Rippen nach unten.', 'Ellbogen im Winkel von etwa 45° zum Körper beugen und die Brust in ca. 3 Sekunden Richtung Boden absenken.', 'Kurz vor dem Boden stoppen, die Brust berührt ihn nicht.', 'Kräftig, aber ohne Ruck nach oben drücken, oben die Ellbogen nicht hart durchstrecken.'],
+    breathing: 'Einatmen beim Absenken, Ausatmen beim Hochdrücken.',
+    execution: 'Der Körper bleibt wie ein Brett. Die Griffe halten die Handgelenke gerade. Langsam absenken, kontrolliert hochdrücken. Beende den Satz, bevor die Technik leidet.',
+    mistakes: ['Hüfte hängt durch (Hohlkreuz)', 'Gesäß wird nach oben geschoben', 'Ellbogen zeigen im 90°-Winkel zur Seite', 'Kopf wird nach vorn gestreckt', 'Nur halbe Bewegung oder fallen lassen'],
+    safety: ['Du stützt dich auf Hände und Fußspitzen, nicht auf die Knie. Das schont dein Knie.', 'Kein Hohlkreuz: Sobald die Hüfte durchhängt, den Satz beenden.', 'Schaffst du 6 saubere Wiederholungen nicht, nutze die schräge Variante: Griffe oder Hände auf einer erhöhten Fläche, zum Beispiel einem stabilen Tisch.', 'Bei Schmerzen in Handgelenk, Schulter oder Rücken sofort aufhören.'],
+    weightGuide: 'Kein Zusatzgewicht. Du steuerst die Schwierigkeit über die Höhe: Boden mit Griffen ist die Zielübung, erhöhte Hände sind die leichtere Variante.'
+  },
+  fpress: {
+    id: 'fpress', name: 'Bodenpressen mit Kurzhanteln', main: false,
+    muscles: { main: ['Brust (großer Brustmuskel)', 'Trizeps'], assist: ['Vordere Schulter'] },
+    startWeight: 2.7, step: 0.5, rest: 75, video: 'Floor Press Kurzhanteln auf dem Boden richtig',
+    quick: ['Rücken auf der Matte, Knie angewinkelt, Füße flach', 'Ellbogen etwa 45° zum Körper', 'Oberarme berühren den Boden sanft, dann hochdrücken'],
+    setup: 'Lege dich auf eine weiche Matte auf den Rücken. Die Knie sind angewinkelt, die Füße stehen flach auf dem Boden, der untere Rücken liegt entspannt auf. Lege die Hanteln vorher neben dich, setze dich hin, lege dich ab und nimm sie dann einzeln auf. Die Hanteln sind über der Brust, die Arme gestreckt, die Handflächen zeigen zu den Füßen.',
+    steps: ['Schulterblätter leicht zusammenziehen und in den Boden drücken.', 'Ellbogen etwa 45° zum Körper (nicht im rechten Winkel) beugen und in ca. 3 Sekunden absenken.', 'Die Oberarme berühren den Boden sanft, ohne darauf auszuruhen oder aufzuschlagen.', 'Kontrolliert nach oben drücken, oben die Ellbogen nicht hart durchstrecken.'],
+    breathing: 'Einatmen beim Absenken, Ausatmen beim Hochdrücken.',
+    execution: 'Der Boden begrenzt die Tiefe und schont die Schultern. Beide Hanteln bewegen sich gleichmäßig auf einer geraden Linie über der Brust. Kein Schwung.',
+    mistakes: ['Ellbogen weit nach außen (90°)', 'Ellbogen schlagen auf dem Boden auf', 'Hohlkreuz, Becken hebt ab', 'Handgelenke knicken ab', 'Schultern werden zu den Ohren gezogen'],
+    safety: ['Mit leichtem Gewicht beginnen und die Hanteln nie über dem Gesicht fallen lassen.', 'Hanteln zum Beenden zur Seite ablegen, nicht über den Kopf werfen.', 'Zieht die vordere Schulter, Übung auslassen.', 'Der untere Rücken bleibt locker am Boden, ohne Hohlkreuz.'],
+    weightGuide: 'Start mit 2,7 kg pro Hand. Später typischerweise 5–12 kg pro Hand. Die Brust verträgt meist etwas mehr als die Schulter.'
+  },
+  dead: {
+    id: 'dead', bwLabel: 'Ohne Gewicht', name: 'Dead Bug (Bauch)', bw: true, reps: [6, 10],
+    muscles: { main: ['Gerade und tiefe Bauchmuskulatur'], assist: ['Hüftbeuger', 'Schultern'] },
+    startWeight: 0, step: 0, rest: 60, video: 'Dead Bug Übung richtig ausführen Bauchmuskeln',
+    quick: ['Rücken liegt flach auf der Matte', 'Arm und gegenüberliegendes Bein langsam strecken', 'Eine Wiederholung = rechts und links'],
+    setup: 'Lege dich auf eine weiche Matte auf den Rücken. Die Arme zeigen gestreckt zur Decke, Hüfte und Knie sind 90° gebeugt (Unterschenkel parallel zum Boden, „Tischposition“). Der untere Rücken liegt flach am Boden.',
+    steps: ['Bauch anspannen und den unteren Rücken sanft in den Boden drücken.', 'Einen Arm hinter den Kopf und das gegenüberliegende Bein in ca. 2 Sekunden nach vorn strecken, nur so weit, wie der Rücken am Boden bleibt.', 'Kurz halten.', 'In ca. 2 Sekunden zurück in die Tischposition und die Seite wechseln.'],
+    breathing: 'Ausatmen beim Strecken, Einatmen beim Zurückholen.',
+    execution: 'Langsam und kontrolliert, ohne Schwung. Der Rücken verliert nie den Kontakt zum Boden. Eine Wiederholung sind beide Seiten, einmal links und einmal rechts.',
+    mistakes: ['Hohlkreuz beim Strecken', 'Bein wird zu weit oder zu tief gestreckt', 'Schwung statt Kontrolle', 'Luft anhalten', 'Nacken verspannt, Kopf hebt ab'],
+    safety: ['Sobald sich ein Hohlkreuz bildet, das Bein nur halb strecken oder die Ferse nur antippen.', 'Eine weiche Unterlage nutzen.', 'Bei Schmerzen im Rücken sofort aufhören.'],
+    weightGuide: 'Ohne Gewicht. Schwieriger wird es über längere Hebel, also Arm und Bein weiter strecken, solange der Rücken am Boden bleibt.'
+  },
   wrist: {
     id: 'wrist', name: 'Handgelenk-Beugen sitzend (Unterarm)', cap: 1, reps: [12, 15],
     muscles: { main: ['Unterarmbeuger'], assist: ['Griffkraft'] },
@@ -141,8 +180,8 @@ const EX = {
 };
 
 const TRAININGS = {
-  A: { id: 'A', name: 'Training A', focus: 'Bizeps · Trizeps · seitliche Schulter · Rücken', ex: ['curl', 'tri', 'lat', 'row'] },
-  B: { id: 'B', name: 'Training B', focus: 'Bizeps · Unterarm · Brust · Schulter · oberer Rücken', ex: ['ham', 'push', 'press', 'rfly', 'wrist'] }
+  A: { id: 'A', name: 'Training A', focus: 'Bizeps · Trizeps · seitliche Schulter · Rücken · Bauch', ex: ['curl', 'tri', 'lat', 'row', 'dead'] },
+  B: { id: 'B', name: 'Training B', focus: 'Bizeps · Unterarm · Brust · Schulter · oberer Rücken', ex: ['ham', 'pushup', 'fpress', 'press', 'rfly', 'wrist'] }
 };
 
 const TOLERANCE = {

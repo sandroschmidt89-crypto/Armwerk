@@ -18,8 +18,8 @@ function dumbbell(p, kind, axis) {
   const q = (l) => [p[0] + d[0] * l, p[1] + d[1] * l];
   return ln(q(-7), q(7), C_DB, 3.5) + ln(q(-10), q(-6), C_DB, 9) + ln(q(6), q(10), C_DB, 9);
 }
-function arm(S, ua, fa) {
-  const E = add(S, ua, UA), H = add(E, fa, FA);
+function arm(S, ua, fa, ul) {
+  const E = add(S, ua, ul || UA), H = add(E, fa, FA);
   return { E, H, svg: ln(S, E, C_ARM, 6) + ln(E, H, C_ARM, 6) };
 }
 
@@ -68,20 +68,21 @@ function rowStatic() {
 }
 function rowMoving(p, o) { const a = arm(rowGeo().sh, p.ua, p.fa); return a.svg + dumbbell(a.H, 'bar', 0); }
 
-/* Schräg-Liegestütz: Körper dreht sich um die Füße, Arm per Zwei-Knochen-IK */
+/* Liegestütz: Körper dreht sich um die Füße, Arm per Zwei-Knochen-IK. cfg = schräg (Tisch) oder Boden (Griffe) */
 const PUSH = { foot: [14, 140], L: 136, hand: [140, 94], table: 94 };
-function pushSolve(d) {
+const PUSHF = { foot: [14, 138], L: 136, hand: [140, 124], floor: true };
+function pushSolve(d, cfg) {
   let best = null;
-  for (let th = 15; th <= 85; th += 0.05) {
-    const s = [PUSH.foot[0] + PUSH.L * Math.cos(rad(th)), PUSH.foot[1] - PUSH.L * Math.sin(rad(th))];
-    const dist = Math.hypot(s[0] - PUSH.hand[0], s[1] - PUSH.hand[1]);
-    const err = Math.abs(dist - d) + (s[1] < PUSH.hand[1] ? 0 : 1000); // Schulter oberhalb der Hand
+  for (let th = 5; th <= 85; th += 0.05) {
+    const s = [cfg.foot[0] + cfg.L * Math.cos(rad(th)), cfg.foot[1] - cfg.L * Math.sin(rad(th))];
+    const dist = Math.hypot(s[0] - cfg.hand[0], s[1] - cfg.hand[1]);
+    const err = Math.abs(dist - d) + (s[1] < cfg.hand[1] ? 0 : 1000); // Schulter oberhalb der Hand
     if (!best || err < best.err) best = { err, th, s };
   }
   return best;
 }
-function pushFig(p) {
-  const { s, th } = pushSolve(p.d), H = PUSH.hand, d = Math.hypot(H[0] - s[0], H[1] - s[1]);
+function pushFig(p, cfg) {
+  const { s, th } = pushSolve(p.d, cfg), H = cfg.hand, d = Math.hypot(H[0] - s[0], H[1] - s[1]);
   const a = (UA * UA - FA * FA + d * d) / (2 * d), h = Math.sqrt(Math.max(0, UA * UA - a * a));
   const ux = (H[0] - s[0]) / d, uy = (H[1] - s[1]) / d, base = [s[0] + ux * a, s[1] + uy * a];
   const c1 = [base[0] - uy * h, base[1] + ux * h], c2 = [base[0] + uy * h, base[1] - ux * h];
@@ -90,13 +91,39 @@ function pushFig(p) {
   const hd = [s[0] + dirB[0] * 15, s[1] + dirB[1] * 15];
   return { s, th, E, hd, arm: ln(s, E, C_ARM, 6) + ln(E, H, C_ARM, 6) };
 }
-function pushStatic() {
-  return ln([112, PUSH.table], [176, PUSH.table], C_FURN, 6) + ln([170, PUSH.table], [170, 156], C_FURN, 5) + ln([6, 158], [180, 158], C_FURN, 2);
+function pushStatic(cfg) {
+  if (cfg.floor) {
+    const H = cfg.hand, g = ln([H[0] - 9, H[1] + 14], [H[0] - 9, H[1] + 3], C_FURN, 5) + ln([H[0] + 9, H[1] + 14], [H[0] + 9, H[1] + 3], C_FURN, 5) + ln([H[0] - 9, H[1] + 3], [H[0] + 9, H[1] + 3], C_FURN, 5);
+    return ln([6, 158], [180, 158], C_FURN, 2) + ln([10, 140], [40, 140], C_FURN, 2) + g;
+  }
+  return ln([112, cfg.table], [176, cfg.table], C_FURN, 6) + ln([170, cfg.table], [170, 156], C_FURN, 5) + ln([6, 158], [180, 158], C_FURN, 2);
 }
 function pushMoving(p, o, full) {
-  const f = pushFig(p);
-  const body = ln(PUSH.foot, f.s, C_BODY, 8) + circ(f.hd, 9, 'none', C_BODY, 4);
+  const cfg = o.cfg || PUSH, f = pushFig(p, cfg);
+  const body = ln(cfg.foot, f.s, C_BODY, 8) + circ(f.hd, 9, 'none', C_BODY, 4);
   return (full ? body : '') + f.arm;
+}
+
+/* Liegend auf dem Rücken (Bodenpressen, Dead Bug): Kopf links, Füße rechts */
+const LY = { sh: [58, 136], hip: [102, 136], head: [41, 133], floor: 142 };
+function lyStatic(legs) {
+  const k = add(LY.hip, 150, 38), f = add(k, 25, 36);
+  const furn = ln([4, LY.floor + 4], [190, LY.floor + 4], C_FURN, 3);
+  const body = ln(LY.sh, LY.hip, C_BODY, 8) + circ(LY.head, 9, 'none', C_BODY, 4);
+  return furn + body + (legs === 'bent' ? ln(LY.hip, k, C_BODY, 7) + ln(k, f, C_BODY, 7) + ln(f, [f[0] + 10, f[1]], C_BODY, 6) : '');
+}
+function fpressMoving(p) {
+  const a = arm(LY.sh, p.ua, p.fa, p.ul);
+  return a.svg + dumbbell(a.H, 'end');
+}
+function deadStatic() {
+  // ruhender Arm senkrecht nach oben, ruhendes Bein in der Tischposition
+  const a = arm(LY.sh, 180, 180), k = add(LY.hip, 180, 38), f = add(k, 90, 36);
+  return lyStatic('none') + ln(LY.sh, a.E, C_BODY, 6) + ln(a.E, a.H, C_BODY, 6) + ln(LY.hip, k, C_BODY, 7) + ln(k, f, C_BODY, 7);
+}
+function deadMoving(p) {
+  const a = arm(LY.sh, p.ua, p.ua), k = add(LY.hip, p.ta, 38), f = add(k, p.sa, 36);
+  return a.svg + ln(LY.hip, k, C_ARM, 7) + ln(k, f, C_ARM, 7);
 }
 
 /* Handgelenk-Beugen: Unterarm liegt auf dem Oberschenkel */
@@ -122,6 +149,9 @@ const ANIM = {
   rfly:  { view: 'Ansicht von hinten · Oberkörper vorgeneigt', kind: 'front', back: true, A: { ua: 4, fa: 4 }, B: { ua: 78, fa: 70 }, tempo: [2, 1, 3, 0.5], names: ['Öffnen', 'Halten', 'Absenken', 'Pause'], br: ['aus', 'aus', 'ein', 'ein'] },
   row:   { view: 'Seitenansicht · je Seite', kind: 'row', A: { ua: 0, fa: 0 }, B: { ua: -65, fa: -3 }, tempo: [2, 1, 3, 0.5], names: ['Heranziehen', 'Halten', 'Absenken', 'Pause'], br: ['aus', 'aus', 'ein', 'ein'] },
   push:  { view: 'Seitenansicht', kind: 'push', A: { d: 46 }, B: { d: 30 }, tempo: [3, 0.5, 2, 0.5], names: ['Absenken', 'Halten', 'Hochdrücken', 'Pause'], swap: true, br: ['ein', 'ein', 'aus', 'aus'] },
+  pushup: { view: 'Seitenansicht · Griffe am Boden', kind: 'push', cfg: PUSHF, A: { d: 49 }, B: { d: 28 }, tempo: [3, 0.5, 2, 0.5], names: ['Absenken', 'Halten', 'Hochdrücken', 'Pause'], br: ['ein', 'ein', 'aus', 'aus'] },
+  fpress: { view: 'Seitenansicht · auf dem Rücken', kind: 'fpress', vb: '0 66 194 90', A: { ua: 180, fa: 180, ul: 26 }, B: { ua: 100, fa: 180, ul: 18 }, tempo: [3, 0.5, 2, 0.5], names: ['Absenken', 'Halten', 'Hochdrücken', 'Pause'], br: ['ein', 'ein', 'aus', 'aus'] },
+  dead:  { view: 'Seitenansicht · auf dem Rücken', kind: 'dead', vb: '0 66 194 90', A: { ua: 180, ta: 180, sa: 90 }, B: { ua: 260, ta: 92, sa: 92 }, tempo: [2, 1, 2, 1], names: ['Strecken', 'Halten', 'Zurück', 'Pause'], br: ['aus', 'aus', 'ein', 'ein'] },
   wrist: { view: 'Seitenansicht · je Seite', kind: 'wrist', A: { ha: 40 }, B: { ha: 140 }, tempo: [2, 1, 3, 0.5], names: ['Anheben', 'Halten', 'Absenken', 'Pause'], br: null }
 };
 
@@ -132,6 +162,8 @@ function movingFor(def, p) {
     case 'front': return frontMoving(p, def);
     case 'row': return rowMoving(p, def);
     case 'push': return pushMoving(p, def, true);
+    case 'fpress': return fpressMoving(p);
+    case 'dead': return deadMoving(p);
     case 'wrist': return wristMoving(p);
   }
 }
@@ -140,7 +172,9 @@ function staticFor(def) {
     case 'sit': return sitStatic(0).svg;
     case 'front': return frontStatic(def.back).svg;
     case 'row': return rowStatic();
-    case 'push': return pushStatic();
+    case 'push': return pushStatic(def.cfg || PUSH);
+    case 'fpress': return lyStatic('bent');
+    case 'dead': return deadStatic();
     case 'wrist': return wristStatic().svg;
   }
 }
@@ -167,7 +201,7 @@ function sceneSvg(def, s, still) {
 
 function animHtml(id, h) {
   const d = ANIM[id]; if (!d) return '';
-  return `<div class="anim" data-anim="${id}"><svg viewBox="4 8 190 157" style="height:${h || 190}px" role="img" aria-label="Animation: ${d.view}"></svg><div class="anim-cap"><span>${d.view}</span><b class="ph"></b></div><div class="breath" aria-live="off"><i></i><span></span></div></div>`;
+  return `<div class="anim" data-anim="${id}"><svg viewBox="${d.vb || '4 8 190 157'}" style="height:${h || 190}px" role="img" aria-label="Animation: ${d.view}"></svg><div class="anim-cap"><span>${d.view}</span><b class="ph"></b></div><div class="breath" aria-live="off"><i></i><span></span></div></div>`;
 }
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 function mountAnims(root) {
